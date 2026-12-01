@@ -9,7 +9,7 @@ class DomainNameApi {
   /**
    * @param {string} resellerId  Reseller ID (UUID)
    * @param {string} apiKey      API Key
-   * @param {boolean|{ testMode?: boolean, telemetry?: boolean, sentryDsn?: string, clientInfo?: { app: string, version?: string } }} [optionsOrTestMode=false]
+   * @param {boolean|{ testMode?: boolean, clientInfo?: { app: string, version?: string } }} [optionsOrTestMode=false]
    *   Passing a boolean is legacy shorthand for `{ testMode: <value> }`.
    */
   constructor(resellerId = '', apiKey = '', optionsOrTestMode = false) {
@@ -23,11 +23,9 @@ class DomainNameApi {
       // Legacy positional: new DomainNameApi(resellerId, apiKey, true)
       testMode = optionsOrTestMode;
     } else if (optionsOrTestMode !== null && typeof optionsOrTestMode === 'object') {
-      // Options object: new DomainNameApi(resellerId, apiKey, { testMode, telemetry, sentryDsn })
-      const { testMode: tm = false, telemetry, sentryDsn, clientInfo } = optionsOrTestMode;
+      // Options object: new DomainNameApi(resellerId, apiKey, { testMode, clientInfo })
+      const { testMode: tm = false, clientInfo } = optionsOrTestMode;
       testMode = Boolean(tm);
-      if (telemetry !== undefined) options.telemetry = telemetry;
-      if (sentryDsn !== undefined) options.sentryDsn = sentryDsn;
       if (clientInfo !== undefined) options.clientInfo = clientInfo;
     }
 
@@ -40,16 +38,6 @@ class DomainNameApi {
    */
   getActiveTransport() {
     return 'REST';
-  }
-
-  /**
-   * Enable or disable error reporting on the underlying client.
-   * @param {boolean} enabled
-   * @returns {this}
-   */
-  setErrorReportingEnabled(enabled) {
-    this.client.setErrorReportingEnabled(enabled);
-    return this;
   }
 
   /**

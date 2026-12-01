@@ -21,7 +21,7 @@ Or download the latest tested package from **https://github.com/domainreseller/n
 - **Unified return envelope** — consistent `{ result: 'OK', data: {...} }` / `{ result: 'ERROR', error: {...} }` across all methods
 - **Promise-based** — all network methods are `async` and return Promises; `ValidateContact` and `IsTrTLD` are synchronous utilities
 - **OTE / test mode** — a single flag switches to the REST sandbox endpoint
-- **Error telemetry** — unexpected errors are reported to Sentry by default (opt-out available; credentials are never sent)
+- **No telemetry** — the library talks only to the DomainNameAPI API; nothing else is sent anywhere
 - **Apache-2.0 license** — free for personal and commercial use
 
 ## Quick start
@@ -65,8 +65,6 @@ new DomainNameApi(resellerId, apiKey, optionsOrTestMode = false)
 ```js
 {
   testMode:  false,        // true → REST OTE endpoint (ote.domainresellerapi.com)
-  telemetry: true,         // false → disable error reporting to Sentry
-  sentryDsn: undefined,    // override the default Sentry DSN
   clientInfo: undefined,   // { app, version } sent as X-App / X-Version (see "Identifying your integration")
 }
 ```
@@ -78,7 +76,7 @@ Examples:
 const api = new DomainNameApi('reseller-id-uuid', 'api-key', true);
 
 // Options object — preferred for v3
-const api = new DomainNameApi('reseller-id-uuid', 'api-key', { testMode: true, telemetry: false });
+const api = new DomainNameApi('reseller-id-uuid', 'api-key', { testMode: true });
 ```
 
 ## Identifying your integration
@@ -440,30 +438,9 @@ if (res.result === 'OK') {
 
 Error codes prefixed `API_` carry the numeric code from the domainnameapi.com backend. See the [php-dna error code table](https://github.com/atakdomain/php-dna) for the full list.
 
-## Telemetry and privacy
+## Privacy
 
-To help diagnose unexpected API failures, this library reports errors to a Sentry instance by default. This opt-out telemetry is built into the library.
-
-**What is sent:**
-- The error message and stack trace
-- The HTTP method and endpoint that failed (e.g. `POST domains/renew`)
-- Node.js version and library version
-
-**What is never sent:**
-- Your API Key — credentials are scrubbed from all payloads before transmission
-- Domain names and reseller IDs are tagged (filterable) but not included in error grouping keys
-
-**How to opt out:**
-
-```js
-// At construction time (preferred)
-const api = new DomainNameApi('reseller-id-uuid', 'api-key', { telemetry: false });
-
-// Or at any time after construction
-api.setErrorReportingEnabled(false);
-```
-
-Telemetry transmission always happens in the background and never throws or rejects — disabling it has no effect on the return values of any API method.
+The library sends no telemetry, error reports or usage data. It talks only to the DomainNameAPI API.
 
 ## Test mode (OTE)
 
